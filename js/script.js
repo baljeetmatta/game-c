@@ -1,112 +1,142 @@
+//1. Project Setup
+// Html->canvas, javascript reference , canvas initlization (context)
+//2. Player Creation
+//3. Velocity=Speed in y direction
+//4. Gravity, condition at bottom
+//5. Platform
 const gameCanvas=document.querySelector("#gameCanvas");
-
 gameCanvas.width=window.innerWidth;
 gameCanvas.height=window.innerHeight;
 gameCanvas.style.background="yellow";
-
+let gravity=0.5;
+let speed=2;
 const context=gameCanvas.getContext("2d");
-// context.fillStyle="red"
+const keys={
+    right:{
+        pressed:false
+    },
+    left:{
+        pressed:false
+    }
+}
 
-// context.fillRect(100,100,50,100);
-
-// //context.fillRect(200,100,50,100);
-
-// context.strokeStyle="green";
-
-// context.strokeRect(300,300,50,50);
-
-// context.beginPath();
-// context.arc(200,200,50,0,Math.PI,false);
-
-// context.moveTo(300,300);
-// context.lineTo(400,400);
-// context.lineTo(600,50);
-// context.stroke();
-// context.closePath();
-
-// context.font="50px Arial"
-// context.fillText("Hello",100,100);
-// context.strokeText("Hello",200,100);
-
-
-class Circle{
-     
-    constructor(x,y,radius,speed)
+class Player{
+    constructor(){
+        this.position={
+            x:100,
+            y:250
+        }
+        this.velocity={
+            x:0,
+            y:speed
+        }
+        this.width=20;
+        this.height=20;
+    }
+    draw()
     {
-        this.x=x;
-        this.y=y;
-        this.radius=radius;
-        this.speed=speed;
+        context.fillStyle="black";
+
+        context.fillRect(this.position.x,this.position.y,this.width,this.height)
 
     }
+    update(){
 
-    //  display(x,y,radius)
-    //  {
-    //     this.x=x;
-    //     this.y=y;
-    //     this.radius=radius;
-    //      console.log(this.x);
-    //  }
-     draw()
-     {
-        context.beginPath();
-        context.arc(this.x+this.speed,this.y+this.speed,this.radius,0,Math.PI*2);
-context.stroke();
+        this.position.y+=this.velocity.y;
+        this.position.x+=this.velocity.x;
 
-     }
+        if(this.position.y+this.height+this.velocity.y<window.innerHeight)
+        this.velocity.y+=gravity;
+        else
+            this.velocity.y=0;
+
+
+
+        this.draw();
+
+    }
 }
-//Circle c;
+class Platform{
+    constructor(x,y,width,height)
+    {
+        this.position={
+            x:x,
+            y:y
+        }
+        this.width=width;
+        this.height=height;
+    }
+    draw()
+    {
+        context.fillStyle="red";
+
+        context.fillRect(this.position.x,this.position.y,this.width,this.height);
+
+    }
+}
+const player=new Player();
+player.draw();
+const platform=new Platform(250,window.innerHeight-150,150,50);
+
+platform.draw();
 
 
-
-// let c=new Circle(100,100,40);
-// //c.display(100,200,50);
-// c.draw();
-
-// let c1=new Circle(200,200,40);
-// //c.display(100,200,50);
-// c1.draw();
-
-// let circles=[];
-// for(i=0;i<10;i++)
-// {
-//     let x=Math.random()*window.innerWidth;// 0 to windiow.innerWidth;
-//     let y=Math.random()*window.innerHeight;// 0 to windiow.innerWidth;
-    
-
-//     let c=new Circle(x,y,50);
-//     //c.draw();
-
-//     circles.push(c);
-
-// }
-// circles.forEach((circle)=>{
-//     circle.draw();
-
-// })
-
-let c=new Circle(100,100,50,5);
-c.draw();
-
-
-// console.log("First")
-// setTimeout(test,0);
-// console.log("Second");
-
-// function test()
-// {
-//     console.log("test called");
-
-// }
-//setInterval(animate,100);
 function animate()
 {
     requestAnimationFrame(animate);
-
     context.clearRect(0,0,window.innerWidth,window.innerHeight);
+platform.draw();
 
-    c.speed+=1;
-    c.draw();
+    player.update();
+    
+    if(keys.right.pressed && player.position.x<700)
+        player.velocity.x=speed ;
+    else if (keys.left.pressed && player.position.x>=151)
+        player.velocity.x=-speed;
+    else
+        player.velocity.x=0;
+
+
+    //updated x velocity, collision
+    if(player.position.x+player.width+player.velocity.x>=platform.position.x)
+        player.velocity.x=0;
 
 }
 animate();
+
+// addEventListener("keydown",(e)=>{
+// //console.log(e);
+//     if(e.key=="ArrowRight")
+//         player.velocity.x=speed;
+//     if(e.key=="ArrowLeft")
+//         player.velocity.x=-speed;
+
+// })
+// addEventListener("keyup",(e)=>{
+// //console.log(e);
+//     if(e.key=="ArrowRight")
+//         player.velocity.x=0;
+//     if(e.key=="ArrowLeft")
+//         player.velocity.x=0;
+
+// })
+
+addEventListener("keydown",(e)=>{
+//console.log(e);
+    if(e.key=="ArrowRight")
+       keys.right.pressed=true;
+    if(e.key=="ArrowLeft")
+         keys.left.pressed=true;
+    if(e.key=="ArrowUp")
+        player.velocity.y=-13;
+
+
+})
+addEventListener("keyup",(e)=>{
+//console.log(e);
+    if(e.key=="ArrowRight")
+       keys.right.pressed=false;
+    if(e.key=="ArrowLeft")
+        keys.left.pressed=false;
+
+})
